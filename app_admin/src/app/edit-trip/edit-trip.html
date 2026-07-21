@@ -1,0 +1,81 @@
+<h2>Edit Trip</h2>
+
+<!-- 1. Added *ngIf="editForm" to prevent initial loading errors -->
+<form *ngIf="editForm" [formGroup]="editForm" (ngSubmit)="onSubmit()">
+
+  <!-- Code -->
+  <div>
+    <label for="code">Code:</label>
+    <input type="text" id="code" formControlName="code" />
+    <div *ngIf="editForm.get('code')?.invalid && editForm.get('code')?.touched">
+      <span style="color: red;">Trip Code is required</span>
+    </div>
+  </div>
+
+  <!-- Name -->
+  <div>
+    <label for="name">Name:</label>
+    <input type="text" id="name" formControlName="name" />
+    <div *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched">
+      <span style="color: red;">Name is required</span>
+    </div>
+  </div>
+
+  <!-- Length -->
+  <div>
+    <label for="length">Length:</label>
+    <input type="text" id="length" formControlName="length" />
+    <div *ngIf="editForm.get('length')?.invalid && editForm.get('length')?.touched">
+      <span style="color: red;">Length is required</span>
+    </div>
+  </div>
+
+  <!-- Start -->
+  <div>
+    <label for="start">Start:</label>
+    <input type="date" id="start" formControlName="start" />
+    <div *ngIf="editForm.get('start')?.invalid && editForm.get('start')?.touched">
+      <span style="color: red;">Date is required</span>
+    </div>
+  </div>
+
+  <!-- Resort -->
+  <div>
+    <label for="resort">Resort:</label>
+    <input type="text" id="resort" formControlName="resort" />
+    <div *ngIf="editForm.get('resort')?.invalid && editForm.get('resort')?.touched">
+      <span style="color: red;">Resort is required</span>
+    </div>
+  </div>
+
+  <!-- Per Person -->
+  <div>
+    <label for="perPerson">Per Person:</label>
+    <input type="text" id="perPerson" formControlName="perPerson" />
+    <div *ngIf="editForm.get('perPerson')?.invalid && editForm.get('perPerson')?.touched">
+      <span style="color: red;">Per Person is required</span>
+    </div>
+  </div>
+
+  <!-- Image Name -->
+  <div>
+    <label for="image">Image Name:</label>
+    <input type="text" id="image" formControlName="image" />
+    <div *ngIf="editForm.get('image')?.invalid && editForm.get('image')?.touched">
+      <span style="color: red;">Image Name is required</span>
+    </div>
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label for="description">Description:</label>
+    <textarea id="description" formControlName="description"></textarea>
+    <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched">
+      <span style="color: red;">Description is required</span>
+    </div>
+  </div>
+
+  <!-- Save Button -->
+  <button type="submit" class="btn btn-primary">Save</button>
+
+</form>
