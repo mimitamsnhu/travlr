@@ -10,6 +10,13 @@
 /node_modules
 npm-debug.log
 yarn-error.log
+.node_repl_history
+*.tgz
+.yarn-integrity
+.next
+
+# dotenv environment variables file
+.env
 
 # IDEs and editors
 .idea/

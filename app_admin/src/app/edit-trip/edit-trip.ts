@@ -1,10 +1,9 @@
-// src/app/edit-trip/edit-trip.ts
-
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TripDataService } from '../services/trip-data';
+import { TripData } from '../services/trip-data';
+import { Trip } from '../models/trip';
 
 @Component({
   selector: 'app-edit-trip',
@@ -14,21 +13,27 @@ import { TripDataService } from '../services/trip-data';
   styleUrl: './edit-trip.css'
 })
 export class EditTrip implements OnInit {
+
   editForm!: FormGroup;
-  submitted = false;
-  message = '';
 
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
-    private tripDataService: TripDataService
+    private tripData: TripData
   ) {}
 
   ngOnInit(): void {
-    // 1. Initialize empty form FIRST so template doesn't crash
+    const tripCode = localStorage.getItem('tripCode');
+
+    if (!tripCode) {
+      alert("No trip code found!");
+      this.router.navigate(['/trips']);
+      return;
+    }
+
     this.editForm = this.formBuilder.group({
-      _id: [],
-      code: ['', Validators.required],
+      _id: [''],
+      code: [tripCode, Validators.required],
       name: ['', Validators.required],
       length: ['', Validators.required],
       start: ['', Validators.required],
@@ -38,43 +43,48 @@ export class EditTrip implements OnInit {
       description: ['', Validators.required]
     });
 
-    // 2. Fetch the trip code from localStorage
-    let tripCode = localStorage.getItem('tripCode');
-    if (!tripCode) {
-      alert("Something went wrong, couldn't find tripCode!");
-      this.router.navigate(['']);
-      return;
-    }
-
-    // 3. Load trip details and patch form values
-    this.tripDataService.getTrip(tripCode).subscribe({
-      next: (data: any) => {
-        const trip = Array.isArray(data) ? data[0] : data;
-
-        // Format the date string to yyyy-MM-dd for <input type="date">
-        if (trip && trip.start) {
-          trip.start = new Date(trip.start).toISOString().slice(0, 10);
-        }
-
-        this.editForm.patchValue(trip);
-      },
-      error: (error: any) => {
-        console.log('Error: ' + error);
-      }
-    });
-  }
-
-  onSubmit(): void {
-    this.submitted = true;
-    if (this.editForm.valid) {
-      this.tripDataService.updateTrip(this.editForm.value).subscribe({
+    this.tripData.getTrip(tripCode)
+      .subscribe({
         next: (data: any) => {
-          this.router.navigate(['']);
+          const trip: Trip = Array.isArray(data) ? data[0] : data;
+
+          if (trip) {
+            // Explicitly type formattedStart as string
+            let formattedStart: string = '';
+            if (trip.start) {
+              formattedStart = new Date(trip.start).toISOString().split('T')[0];
+            }
+
+            this.editForm.patchValue({
+              _id: trip._id,
+              code: trip.code,
+              name: trip.name,
+              length: trip.length,
+              start: formattedStart,
+              resort: trip.resort,
+              perPerson: trip.perPerson,
+              image: trip.image,
+              description: trip.description
+            });
+          }
         },
         error: (error: any) => {
-          console.log('Error: ' + error);
+          console.log('Error fetching trip details:', error);
         }
       });
+  }
+
+  public onSubmit(): void {
+    if (this.editForm.valid) {
+      this.tripData.updateTrip(this.editForm.value)
+        .subscribe({
+          next: () => {
+            this.router.navigate(['/trips']);
+          },
+          error: (error: any) => {
+            console.log('Error updating trip:', error);
+          }
+        });
     }
   }
 }
